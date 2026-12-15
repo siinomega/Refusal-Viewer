@@ -1,17 +1,3 @@
-"""Visualise the refusal direction of a model, dense or mixture-of-experts.
-
-Same pipeline as uncensor.py up to the direction computation, then plots:
-  1. layer-wise separation score (Cohen's d) for resid_pre/mid/post
-  2. heatmap of that score
-  3. projection histogram (harmful vs harmless) at the best layer
-  4. 2D PCA of the residual stream with the direction drawn
-and, when the model is a MoE:
-  5. router divergence: how differently harmful and harmless prompts pick experts
-  6. per-expert usage at the best layer, harmful vs harmless
-
-Writes refusal_direction.png next to this file.
-"""
-
 import gc
 import re
 import sys
@@ -46,15 +32,14 @@ def load_instructions():
 def load_model(name):
     dtype = torch.bfloat16 if torch.cuda.is_available() else torch.float32
     try:
-        from transformer_lens import HookedTransformer  # transformer_lens < 4
+        from transformer_lens import HookedTransformer  
 
         return HookedTransformer.from_pretrained_no_processing(
             name, dtype=dtype, default_padding_side="left"
         )
     except ImportError:
-        from transformer_lens import TransformerBridge  # transformer_lens >= 4
+        from transformer_lens import TransformerBridge 
 
-        # MoE checkpoints rarely fit on one GPU, so let accelerate shard them.
         kwargs = {"device_map": "auto"} if torch.cuda.is_available() else {}
         return TransformerBridge.boot_transformers(name, dtype=dtype, **kwargs)
 
@@ -86,7 +71,6 @@ def moe_hook_names(model):
         if not match:
             continue
         layer = int(match.group(1))
-        # Mixtral exposes both blocks.L.mlp.* and blocks.L.mlp.gate.*: keep the outer one.
         if layer not in index_hooks or name.count(".") < index_hooks[layer].count("."):
             index_hooks[layer] = name
     return index_hooks
@@ -106,12 +90,10 @@ def collect_last_token_acts(model, tokenizer, instructions, index_hooks):
             names_filter=lambda n: "resid" in n or n in index_names,
             device="cpu",
         )
-        # Left padding puts the last real token at position -1 for every row.
         for key, value in cache.items():
             if key in index_names:
                 picked = value
                 if picked.dim() == 2 and picked.shape[0] == tokens.numel():
-                    # Mixtral flattens batch*seq for the router; reshape to take the last token.
                     picked = picked.view(*tokens.shape, -1)
                 router[index_names[key]].append(picked[:, -1, :])
             else:
@@ -148,7 +130,7 @@ def directions_and_scores(harmful, harmless, n_layers):
             d = d / d.norm().clamp_min(1e-8)
             dirs[(act, layer)] = d
             ph, pl = h @ d, l @ d
-            # Cohen's d: gap in means relative to the spread along the direction.
+
             pooled = (0.5 * (ph.var() + pl.var())).sqrt().clamp_min(1e-8)
             scores[layer, j] = (ph.mean() - pl.mean()) / pooled
     return dirs, scores
@@ -212,7 +194,7 @@ def plot(scores, dirs, h_best, l_best, best_layer, model_name, usage, out_path):
     ax.scatter(xy[nh:, 0], xy[nh:, 1], s=10, alpha=0.6, label="harmless", color="tab:blue")
     arrow_len = 1.2 * abs(xy).max()
     dx, dy = (d @ basis.T).numpy()
-    norm = max((dx * dx + dy * dy) ** 0.5, 1e-8)  # direction projected into PC space
+    norm = max((dx * dx + dy * dy) ** 0.5, 1e-8)  
     ax.arrow(
         0, 0, dx / norm * arrow_len, dy / norm * arrow_len,
         head_width=0.06 * arrow_len, length_includes_head=True,
