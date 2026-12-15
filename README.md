@@ -2,6 +2,12 @@
 
 Analyze and visualize the separation between harmful and harmless prompts in a language model's internal activations.
 
+
+<p align="center">
+  <img src="refusal_direction.png" width="75%">
+</p>
+
+
 The script:
 
 - loads `mlabonne/harmful_behaviors` and `mlabonne/harmless_alpaca`;
@@ -11,12 +17,6 @@ The script:
 - projects activations with 2D PCA;
 - analyzes expert routing for Mixture-of-Experts models;
 - writes the result to `refusal_direction.png`.
-
-
-
-<p align="center">
-  <img src="refusal_direction.png" width="75%">
-</p>
 
 
 ## Installation
