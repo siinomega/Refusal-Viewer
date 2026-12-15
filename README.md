@@ -14,15 +14,6 @@ The script:
 
 ![Example visualization](refusal_direction.png)
 
-## Files
-
-```text
-.
-├── refusal_viz.py
-├── requirements.txt
-├── refusal_direction.png
-└── README.md
-```
 
 ## Installation
 
@@ -152,17 +143,6 @@ Without these hooks, the script may fail or produce only the residual-stream ana
 
 Reduce `N_INST` or `BATCH_SIZE` in `refusal_viz.py` if you run out of memory.
 
-## Dependencies
-
-Dependencies are listed in [`requirements.txt`](requirements.txt):
-
-- PyTorch;
-- TransformerLens;
-- Transformers;
-- Datasets;
-- tqdm;
-- Matplotlib;
-- Accelerate.
 
 ## Limitations
 
