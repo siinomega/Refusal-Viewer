@@ -12,8 +12,10 @@ The script:
 - analyzes expert routing for Mixture-of-Experts models;
 - writes the result to `refusal_direction.png`.
 
+
+
 <p align="center">
-  <img src="refusal_direction.png" width="65%">
+  <img src="refusal_direction.png" width="75%">
 </p>
 
 
